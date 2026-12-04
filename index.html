@@ -4,39 +4,39 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b0d12">
+  <title>CGALight: Recognize first, Act then</title>
+  <meta name="description" content="CGALight: a congestion-aware traffic signal controller that recognizes each intersection's congestion regime and routes control to a regime-specific expert. Runs within 9.36 ms on a Raspberry Pi 2.">
+  <meta property="og:title" content="CGALight: Recognize first, Act then">
+  <meta property="og:description" content="Efficient traffic signal control with congestion-awareness on edge devices.">
+  <meta property="og:image" content="static/images/teaser.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
-  <title>CGALight: LLM-Guided Mixture-of-Experts Traffic Signal Control</title>
-  <meta name="description" content="CGALight: a mixture-of-experts RL traffic signal controller warm-started from an LLM teacher, trained on synthetic networks and tested zero-shot on real cities.">
-  <!-- TODO: social preview image -->
-  <meta property="og:title" content="CGALight">
-  <meta property="og:image" content="static/images/teaser.png">
   <link rel="stylesheet" href="static/css/style.css">
 </head>
 <body>
 
 <header class="hero">
   <div class="container">
-    <!-- TODO: final paper title -->
-    <h1><span class="brand">CGALight</span>: LLM-Guided Mixture-of-Experts Reinforcement Learning for Zero-Shot Traffic Signal Control</h1>
+    <h1>Recognize first, Act then: Efficient Traffic Signal Control with Congestion-Awareness on Edge Devices</h1>
+    <p class="subtitle"><span class="brand">CGALight</span> · a ConGestion-Aware traffic light controller</p>
 
-    <!-- TODO: authors, links and affiliations -->
     <p class="authors">
-      <a href="#">Author One</a><sup>1</sup>,
-      <a href="#">Author Two</a><sup>1</sup>,
-      <a href="#">Author Three</a><sup>2</sup>
+      Cong Minh Nguyen<sup>+</sup>,
+      Minh Thuan Luong<sup>+</sup>,
+      Thanh Trieu Le Vo,
+      Hieu Le Luong Trung,
+      Duc Dung Nguyen<sup>*</sup>
     </p>
-    <p class="affiliations"><sup>1</sup>Affiliation One &nbsp; <sup>2</sup>Affiliation Two</p>
-    <!-- TODO: venue -->
-    <p class="venue">Venue 2027 (under review)</p>
+    <p class="affiliations">AITech Lab, Ho Chi Minh City University of Technology (HCMUT), VNU-HCM</p>
+    <p class="affiliations small"><sup>+</sup>Equal contribution &nbsp; <sup>*</sup>Corresponding author</p>
+    <p class="venue">ACM MobiSys 2027</p>
 
-    <!-- TODO: replace # with real links; delete buttons not needed -->
     <nav class="buttons">
-      <a class="btn" href="#">Paper (PDF)</a>
-      <a class="btn" href="#">arXiv</a>
-      <a class="btn" href="#">Code</a>
-      <a class="btn" href="#">Pretrained models</a>
+      <a class="btn" href="#">Paper (PDF)</a> <!-- TODO: link to the paper -->
+      <a class="btn" href="#">Code</a> <!-- TODO: link to the code repo -->
+      <a class="btn" href="#demo">Video demo</a>
+      <a class="btn" href="#bibtex">BibTeX</a>
     </nav>
   </div>
 </header>
@@ -44,77 +44,211 @@
 <main class="container">
 
   <section>
-    <!-- TODO: put teaser at static/images/teaser.png and swap the placeholder for:
-         <img src="static/images/teaser.png" alt="..."> -->
-    <figure>
-      <div class="placeholder">Teaser figure (static/images/teaser.png)</div>
-      <figcaption>TODO: one-sentence caption summarising the main result.</figcaption>
+    <figure class="light">
+      <img src="static/images/teaser.png" alt="Comparison of traditional RL controllers, LLM-based controllers and CGALight">
     </figure>
+    <p class="caption">(a) RL controllers run in real time but make suboptimal decisions. (b) LLM controllers make high-quality
+      decisions but take seconds and need server hardware. (c) CGALight achieves both through a congestion-aware mechanism.</p>
+  </section>
+
+  <section class="stats">
+    <div class="stat"><div class="num">7 / 7</div><div class="label">unseen real-world flows with the lowest travel time and queue length</div></div>
+    <div class="stat"><div class="num">−4.4%</div><div class="label">travel time vs. the strongest RL baseline</div></div>
+    <div class="stat"><div class="num">−8.5%</div><div class="label">travel time vs. its own LLM teacher</div></div>
+    <div class="stat"><div class="num">9.36 ms</div><div class="label">worst-case decision time on a Raspberry Pi 2</div></div>
+  </section>
+
+  <section id="demo">
+    <h2>Video Demo</h2>
+    <!-- TODO: replace the placeholder with the video, e.g.
+         <div class="video"><iframe src="https://www.youtube.com/embed/VIDEO_ID" title="CGALight demo" allowfullscreen></iframe></div>
+         or a local file:
+         <div class="video"><video src="static/videos/demo.mp4" controls playsinline></video></div> -->
+    <div class="video placeholder">
+      <div>
+        <div class="play">▶</div>
+        <div>Demo video coming soon</div>
+      </div>
+    </div>
   </section>
 
   <section>
     <h2>Abstract</h2>
-    <!-- TODO: replace with the paper abstract -->
-    <p class="draft">
-      CGALight is a mixture-of-experts reinforcement-learning controller for traffic signals. A large language model
-      acts as a teacher: its soft action labels give a supervised warm start, and PPO then refines the policy. Three
-      experts, one per traffic regime defined by the Highway Capacity Manual level of service, are mixed by a router
-      that reads phase demand. The model trains only on small synthetic road networks with a budget of 64 episodes,
-      and is tested zero-shot on the real Jinan, Hangzhou and New York networks.
+    <p>
+      Traffic signal control (TSC) is one of the fundamental approaches to solving urban congestion at the lowest cost,
+      by changing only software, not roads. There are only two learning-based approaches for TSC: reinforcement learning
+      (RL) methods versus language-model-assisted methods. While RL policies fit on low-cost edge devices, they degrade
+      sharply in unseen cities. On the other hand, using LLMs in reasoning generalizes well, but their resource
+      consumption far exceeds edge memory and latency budgets. We argue that compact RL policies fail to transfer partly
+      because they apply a single policy to all traffic conditions. That said, different congestion states call for
+      different behaviors: switching phases freely versus conserving every second of green, a compromise that fits
+      neither regime well once traffic departs from the training scenarios.
+    </p>
+    <p>
+      This work presents <strong>CGALight</strong>, a ConGestion-Aware controller that recognizes each intersection's
+      congestion regime and routes control to a regime-specific expert. Learning this split is hard: congestion labels
+      shift with the policy being trained, and jointly trained experts often collapse into one. CGALight, instead, uses
+      an LLM only during training, as a reference policy that defines the pseudo-labels in the first stage of expert
+      training. After boosting experts separately, we use RL to continuously improve them without the help of a
+      teacher. Trained only on synthetic scenarios and evaluated zero-shot on seven real-world traffic flows from Jinan,
+      Hangzhou, and New York, we achieve the lowest average travel time (ATT) and queue length on every flow, reducing
+      ATT by up to 4.4% over the strongest RL baseline and by up to 8.5% over its own LLM teacher. We optimize and deploy
+      CGALight on a Raspberry Pi 2 Model B, a decade-old single-board computer that cannot even load the LLM teacher;
+      CGALight makes each decision within 9.36 ms, showing that it is feasible on commodity edge hardware.
     </p>
   </section>
 
   <section>
-    <h2>Method</h2>
-    <figure>
-      <div class="placeholder">Method overview (static/images/method.png)</div>
-      <figcaption>LLM teacher labels → stage 1: supervised fine-tuning → stage 2: PPO with frozen encoder and router.</figcaption>
-    </figure>
-    <div class="cards">
-      <div class="card">
-        <h3>Stage 0 · LLM teacher</h3>
-        <p>An LLM controls 10 synthetic training scenarios and labels each state with a soft action distribution and a reliability weight.</p>
-      </div>
-      <div class="card">
-        <h3>Stage 1 · SFT</h3>
-        <p>Offline supervised training. Each state trains the expert of its level-of-service regime; the router learns to predict that regime.</p>
-      </div>
-      <div class="card">
-        <h3>Stage 2 · PPO</h3>
-        <p>54 PPO episodes with the encoder and router frozen, so only the experts and critic learn. Reward: intersection pressure.</p>
-      </div>
+    <h2>Why One Policy Is Not Enough</h2>
+    <p>
+      Every phase switch spends 5 s of yellow out of a 20 s decision interval. In light traffic this lost time is cheap,
+      so the controller should switch freely; at peak time it cuts into green that long queues cannot spare, so the
+      controller should hold green. Following the Highway Capacity Manual, we call these conditions
+      <em>congestion regimes</em>: light, moderate and heavy. They are not a property of a city but of a moment, and
+      they coexist within every scenario.
+    </p>
+    <div class="grid-2">
+      <figure class="light">
+        <img src="static/images/regimes.png" alt="Share of light, moderate and heavy states in each test flow">
+      </figure>
+      <figure class="light">
+        <img src="static/images/gradients.png" alt="Gradient cosine similarity between congestion regimes">
+      </figure>
     </div>
+    <p class="caption">(a) Light, moderate and heavy regimes coexist within each scenario. (b) For a single actor, gradients
+      from light and heavy states are nearly orthogonal: the regimes compete for the same weights, and the more frequent
+      light regime dominates.</p>
   </section>
 
   <section>
-    <h2>Results</h2>
-    <p>Zero-shot average travel time (s) on 7 real flows, mean ± std over 5 seeds. Lower is better.</p>
-    <!-- TODO: add baseline rows -->
-    <div class="table-wrap">
+    <h2>Method</h2>
+
+    <h3 class="sub">Congestion regimes from the HCM level of service</h3>
+    <p>
+      Regimes are defined by control delay, the quantity the controller actually affects, measured over a 15-minute
+      window. The six HCM levels of service are grouped into three regimes, so a "heavy" label means heavy traffic on
+      any road network.
+    </p>
+    <div class="table-wrap narrow">
       <table>
-        <thead>
-          <tr><th>Method</th><th>Jinan1</th><th>Jinan2</th><th>Jinan3</th><th>Hangzhou1</th><th>Hangzhou2</th><th>NewYork1</th><th>NewYork2</th></tr>
-        </thead>
+        <thead><tr><th>Regime</th><th>LOS</th><th>Delay (s/veh)</th><th>Operating condition</th></tr></thead>
         <tbody>
-          <tr class="muted"><td>Baseline A (TODO)</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td></tr>
-          <tr class="muted"><td>Baseline B (TODO)</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td></tr>
-          <tr class="ours"><td>CGALight</td><td>258.62 ± 1.92</td><td>247.99 ± 1.51</td><td>242.44 ± 1.46</td><td>285.24 ± 1.13</td><td>316.47 ± 2.29</td><td>1044.54 ± 32.51</td><td>1386.93 ± 33.99</td></tr>
+          <tr><td><span class="dot light-dot"></span>Light</td><td>A–B</td><td>≤ 20</td><td class="left">Queues clear within each cycle</td></tr>
+          <tr><td><span class="dot mod-dot"></span>Moderate</td><td>C–D</td><td>20 – 55</td><td class="left">Some cycles fail to clear queues</td></tr>
+          <tr><td><span class="dot heavy-dot"></span>Heavy</td><td>E–F</td><td>&gt; 55</td><td class="left">Demand near or above capacity</td></tr>
         </tbody>
       </table>
     </div>
-    <figure>
-      <div class="placeholder">Results figure or simulation video (static/images/results.png)</div>
-      <figcaption>TODO: caption.</figcaption>
+
+    <h3 class="sub">Congestion-aware policy network</h3>
+    <figure class="light">
+      <img src="static/images/network.png" alt="CGALight policy network: phase encoder, congestion router and three regime-specific experts">
     </figure>
+    <p class="caption">A FRAP-style phase encoder turns movement features into phase demands and relation-gated phase pairs.
+      A congestion router estimates the regime from the phase demands, and three regime-specific experts each score
+      phases by pairwise competition and self-demand. Their scores are blended by the router's weights before a single
+      softmax, so a routing error near a regime boundary changes the decision smoothly.</p>
+
+    <h3 class="sub">Two-stage training with an LLM reference controller</h3>
+    <figure class="light">
+      <img src="static/images/overview.png" alt="Overview of CGALight training and deployment">
+    </figure>
+    <div class="cards">
+      <div class="card">
+        <h3>Stage 1 · Congestion-routed distillation</h3>
+        <p>An LLM teacher (Qwen3.5-9B) controls the synthetic training scenarios once, outside the learning loop, fixing
+          the regime labels. Each state trains only the expert of its regime, weighted by how many of the teacher's
+          evidence claims the verifier confirms. The router learns to recognize the regime.</p>
+      </div>
+      <div class="card">
+        <h3>Stage 2 · Expert-only RL</h3>
+        <p>The encoder and router are frozen to preserve regime recognition. The experts improve beyond the teacher
+          with PPO on the pressure reward, acting through the same congestion-weighted blend used at test time, with
+          no LLM involved.</p>
+      </div>
+      <div class="card">
+        <h3>Zero-shot edge deployment</h3>
+        <p>Only the compact policy network is exported to ONNX and runs on a Raspberry Pi 2 Model B. It controls the
+          real Jinan, Hangzhou and New York networks, which were never seen during training or model selection.</p>
+      </div>
+    </div>
   </section>
 
   <section>
+    <h2>Zero-Shot Results</h2>
+    <p>
+      All learning-based methods are trained on 10 synthetic scenarios with the same budget of 64 episodes and evaluated
+      zero-shot on 7 real-world flows. Average travel time in seconds; lower is better. CGALight results are the mean of
+      5 seeds. New York has 196 intersections, nearly eight times the largest training grid.
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Method</th><th>Jinan 1</th><th>Jinan 2</th><th>Jinan 3</th><th>Hangzhou 1</th><th>Hangzhou 2</th><th>New York 1</th><th>New York 2</th></tr>
+        </thead>
+        <tbody>
+          <tr class="group"><td colspan="8">Rule-based</td></tr>
+          <tr><td>FixedTime</td><td>450.37</td><td>391.19</td><td>404.71</td><td>530.56</td><td>430.58</td><td>1487.26</td><td>1727.37</td></tr>
+          <tr><td>Max Pressure</td><td>273.00</td><td>260.24</td><td>253.94</td><td>300.95</td><td>344.34</td><td>1171.97</td><td>1527.80</td></tr>
+          <tr class="group"><td colspan="8">RL-based</td></tr>
+          <tr><td>PressLight</td><td>326.54</td><td>289.15</td><td>295.92</td><td>381.52</td><td>379.94</td><td>1354.52</td><td>1640.65</td></tr>
+          <tr><td>MPLight</td><td>303.18</td><td>287.54</td><td>280.68</td><td>327.75</td><td>351.02</td><td>1184.70</td><td>1482.91</td></tr>
+          <tr><td>CoLight</td><td>633.37</td><td>618.68</td><td>646.25</td><td>650.10</td><td>523.45</td><td>1614.95</td><td>1779.71</td></tr>
+          <tr><td>AttendLight</td><td>329.28</td><td>287.84</td><td>295.06</td><td>321.32</td><td>351.42</td><td>1323.12</td><td>1635.85</td></tr>
+          <tr><td>Advanced-MPLight</td><td>265.50</td><td>255.20</td><td>249.42</td><td>298.48</td><td>323.16</td><td>1105.65</td><td>1423.51</td></tr>
+          <tr><td>Advanced-CoLight</td><td>548.95</td><td>495.76</td><td>561.64</td><td>578.13</td><td>474.75</td><td>1651.22</td><td>1835.04</td></tr>
+          <tr><td>Efficient-MPLight</td><td>267.86</td><td>253.62</td><td>248.61</td><td>301.38</td><td>324.16</td><td>1089.48</td><td>1434.65</td></tr>
+          <tr><td>Efficient-CoLight</td><td>510.46</td><td>487.23</td><td>485.02</td><td>601.68</td><td>484.38</td><td>1646.37</td><td>1796.74</td></tr>
+          <tr class="group"><td colspan="8">LLM-based (zero-shot prompting)</td></tr>
+          <tr><td>Qwen3.5-9B <span class="tag">teacher</span></td><td>264.92</td><td>250.89</td><td>246.03</td><td>294.02</td><td>324.47</td><td>1141.07</td><td>1501.05</td></tr>
+          <tr><td>DeepSeek-V4.1-Flash</td><td>266.75</td><td>249.50</td><td>244.84</td><td>289.80</td><td>323.57</td><td>–</td><td>–</td></tr>
+          <tr class="ours"><td>CGALight (ours)</td><td>258.62</td><td>247.99</td><td>242.44</td><td>285.24</td><td>316.47</td><td>1044.54</td><td>1386.93</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">CGALight also has the lowest average queue length on every flow. Full ATT, AQL and AWT tables are in the paper.</p>
+
+    <h3 class="sub">Ablation study</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Variant</th><th>Jinan 1</th><th>Jinan 2</th><th>Jinan 3</th><th>Hangzhou 1</th><th>Hangzhou 2</th><th>New York 1</th><th>New York 2</th></tr>
+        </thead>
+        <tbody>
+          <tr class="ours"><td>CGALight</td><td>258.6</td><td>248.0</td><td>242.4</td><td>285.2</td><td>316.5</td><td>1044.5</td><td>1386.9</td></tr>
+          <tr><td>w/o congestion routing</td><td>262.5</td><td>249.6</td><td>244.2</td><td>286.8</td><td>319.7</td><td>1064.1</td><td>1399.5</td></tr>
+          <tr><td>w/o Stage 2 (RL)</td><td>263.8</td><td>250.7</td><td>245.0</td><td>287.3</td><td>321.6</td><td>1045.0</td><td>1402.7</td></tr>
+          <tr><td>Uniform blending (router off)</td><td>427.8</td><td>294.8</td><td>333.4</td><td>287.4</td><td>356.7</td><td>1121.3</td><td>1460.0</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">One set of parameters cannot serve all regimes as well as regime-specific experts; RL refines the
+      experts beyond the teacher; and switching off the router raises ATT by up to 65.4%, because the experts have
+      learned distinct behaviors that only the router can match to the current regime.</p>
+  </section>
+
+  <section>
+    <h2>Running on a Raspberry Pi 2</h2>
+    <p>
+      In a hardware-in-the-loop setup, CityFlow runs on a host computer and exchanges states and actions with a
+      Raspberry Pi 2 Model B (900 MHz quad-core Cortex-A7, 1 GB RAM), a decade-old board that cannot even load the LLM
+      teacher. Over 6,300 decisions on all seven test flows:
+    </p>
+    <div class="stats">
+      <div class="stat"><div class="num">6.06 ms</div><div class="label">mean ONNX inference</div></div>
+      <div class="stat"><div class="num">7.20 ms</div><div class="label">mean decision, state to action (max 9.36 ms)</div></div>
+      <div class="stat"><div class="num">43 MiB</div><div class="label">resident memory, out of 1 GB</div></div>
+      <div class="stat"><div class="num">99.9%</div><div class="label">same action as the PyTorch model on the host</div></div>
+    </div>
+  </section>
+
+  <section id="bibtex">
     <h2>BibTeX</h2>
-    <!-- TODO: final citation -->
-    <pre><code>@inproceedings{cgalight2027,
-  title     = {CGALight: LLM-Guided Mixture-of-Experts Reinforcement Learning for Zero-Shot Traffic Signal Control},
-  author    = {Author One and Author Two and Author Three},
-  booktitle = {Venue},
+    <!-- TODO: update with the final venue details once published -->
+    <pre><code>@inproceedings{nguyen2027cgalight,
+  title     = {Recognize first, Act then: Efficient Traffic Signal Control with Congestion-Awareness on Edge Devices},
+  author    = {Nguyen, Cong Minh and Luong, Minh Thuan and Vo, Thanh Trieu Le and Trung, Hieu Le Luong and Nguyen, Duc Dung},
+  booktitle = {Proceedings of the ACM International Conference on Mobile Systems, Applications, and Services (MobiSys)},
   year      = {2027}
 }</code></pre>
   </section>
@@ -123,7 +257,8 @@
 
 <footer>
   <div class="container">
-    <p>© 2027 CGALight authors. <!-- TODO: license / acknowledgements --></p>
+    <p>AITech Lab, Ho Chi Minh City University of Technology (HCMUT), VNU-HCM.
+      We acknowledge HCMUT, VNU-HCM for supporting this study.</p>
   </div>
 </footer>
 

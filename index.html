@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0d12">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+  <title>CGALight: LLM-Guided Mixture-of-Experts Traffic Signal Control</title>
+  <meta name="description" content="CGALight: a mixture-of-experts RL traffic signal controller warm-started from an LLM teacher, trained on synthetic networks and tested zero-shot on real cities.">
+  <!-- TODO: social preview image -->
+  <meta property="og:title" content="CGALight">
+  <meta property="og:image" content="static/images/teaser.png">
+  <link rel="stylesheet" href="static/css/style.css">
+</head>
+<body>
+
+<header class="hero">
+  <div class="container">
+    <!-- TODO: final paper title -->
+    <h1><span class="brand">CGALight</span>: LLM-Guided Mixture-of-Experts Reinforcement Learning for Zero-Shot Traffic Signal Control</h1>
+
+    <!-- TODO: authors, links and affiliations -->
+    <p class="authors">
+      <a href="#">Author One</a><sup>1</sup>,
+      <a href="#">Author Two</a><sup>1</sup>,
+      <a href="#">Author Three</a><sup>2</sup>
+    </p>
+    <p class="affiliations"><sup>1</sup>Affiliation One &nbsp; <sup>2</sup>Affiliation Two</p>
+    <!-- TODO: venue -->
+    <p class="venue">Venue 2027 (under review)</p>
+
+    <!-- TODO: replace # with real links; delete buttons not needed -->
+    <nav class="buttons">
+      <a class="btn" href="#">Paper (PDF)</a>
+      <a class="btn" href="#">arXiv</a>
+      <a class="btn" href="#">Code</a>
+      <a class="btn" href="#">Pretrained models</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+
+  <section>
+    <!-- TODO: put teaser at static/images/teaser.png and swap the placeholder for:
+         <img src="static/images/teaser.png" alt="..."> -->
+    <figure>
+      <div class="placeholder">Teaser figure (static/images/teaser.png)</div>
+      <figcaption>TODO: one-sentence caption summarising the main result.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>Abstract</h2>
+    <!-- TODO: replace with the paper abstract -->
+    <p class="draft">
+      CGALight is a mixture-of-experts reinforcement-learning controller for traffic signals. A large language model
+      acts as a teacher: its soft action labels give a supervised warm start, and PPO then refines the policy. Three
+      experts, one per traffic regime defined by the Highway Capacity Manual level of service, are mixed by a router
+      that reads phase demand. The model trains only on small synthetic road networks with a budget of 64 episodes,
+      and is tested zero-shot on the real Jinan, Hangzhou and New York networks.
+    </p>
+  </section>
+
+  <section>
+    <h2>Method</h2>
+    <figure>
+      <div class="placeholder">Method overview (static/images/method.png)</div>
+      <figcaption>LLM teacher labels → stage 1: supervised fine-tuning → stage 2: PPO with frozen encoder and router.</figcaption>
+    </figure>
+    <div class="cards">
+      <div class="card">
+        <h3>Stage 0 · LLM teacher</h3>
+        <p>An LLM controls 10 synthetic training scenarios and labels each state with a soft action distribution and a reliability weight.</p>
+      </div>
+      <div class="card">
+        <h3>Stage 1 · SFT</h3>
+        <p>Offline supervised training. Each state trains the expert of its level-of-service regime; the router learns to predict that regime.</p>
+      </div>
+      <div class="card">
+        <h3>Stage 2 · PPO</h3>
+        <p>54 PPO episodes with the encoder and router frozen, so only the experts and critic learn. Reward: intersection pressure.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Results</h2>
+    <p>Zero-shot average travel time (s) on 7 real flows, mean ± std over 5 seeds. Lower is better.</p>
+    <!-- TODO: add baseline rows -->
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Method</th><th>Jinan1</th><th>Jinan2</th><th>Jinan3</th><th>Hangzhou1</th><th>Hangzhou2</th><th>NewYork1</th><th>NewYork2</th></tr>
+        </thead>
+        <tbody>
+          <tr class="muted"><td>Baseline A (TODO)</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td></tr>
+          <tr class="muted"><td>Baseline B (TODO)</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td></tr>
+          <tr class="ours"><td>CGALight</td><td>258.62 ± 1.92</td><td>247.99 ± 1.51</td><td>242.44 ± 1.46</td><td>285.24 ± 1.13</td><td>316.47 ± 2.29</td><td>1044.54 ± 32.51</td><td>1386.93 ± 33.99</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <figure>
+      <div class="placeholder">Results figure or simulation video (static/images/results.png)</div>
+      <figcaption>TODO: caption.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>BibTeX</h2>
+    <!-- TODO: final citation -->
+    <pre><code>@inproceedings{cgalight2027,
+  title     = {CGALight: LLM-Guided Mixture-of-Experts Reinforcement Learning for Zero-Shot Traffic Signal Control},
+  author    = {Author One and Author Two and Author Three},
+  booktitle = {Venue},
+  year      = {2027}
+}</code></pre>
+  </section>
+
+</main>
+
+<footer>
+  <div class="container">
+    <p>© 2027 CGALight authors. <!-- TODO: license / acknowledgements --></p>
+  </div>
+</footer>
+
+</body>
+</html>

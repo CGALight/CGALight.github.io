@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b0d12">
+  <meta name="theme-color" content="#ffffff">
   <title>CGALight: Recognize first, Act then</title>
   <meta name="description" content="CGALight: a congestion-aware traffic signal controller that recognizes each intersection's congestion regime and routes control to a regime-specific expert. Runs within 9.36 ms on a Raspberry Pi 2.">
   <meta property="og:title" content="CGALight: Recognize first, Act then">
@@ -101,11 +101,9 @@
   <section>
     <h2>Why One Policy Is Not Enough</h2>
     <p>
-      Every phase switch spends 5 s of yellow out of a 20 s decision interval. In light traffic this lost time is cheap,
-      so the controller should switch freely; at peak time it cuts into green that long queues cannot spare, so the
-      controller should hold green. Following the Highway Capacity Manual, we call these conditions
-      <em>congestion regimes</em>: light, moderate and heavy. They are not a property of a city but of a moment, and
-      they coexist within every scenario.
+      Each phase switch costs 5 s of yellow. In light traffic that is cheap, so the controller should switch freely;
+      at peak time it eats green that long queues cannot spare. These <em>congestion regimes</em> (light, moderate,
+      heavy) coexist within every scenario, and a single policy must compromise between them.
     </p>
     <div class="grid-2">
       <figure class="light">
@@ -115,39 +113,17 @@
         <img src="static/images/gradients.png" alt="Gradient cosine similarity between congestion regimes">
       </figure>
     </div>
-    <p class="caption">(a) Light, moderate and heavy regimes coexist within each scenario. (b) For a single actor, gradients
-      from light and heavy states are nearly orthogonal: the regimes compete for the same weights, and the more frequent
-      light regime dominates.</p>
+    <p class="caption">(a) Regimes coexist within each scenario. (b) Gradients from light and heavy states are nearly orthogonal, so one set of weights cannot serve both.</p>
   </section>
 
   <section>
     <h2>Method</h2>
 
-    <h3 class="sub">Congestion regimes from the HCM level of service</h3>
-    <p>
-      Regimes are defined by control delay, the quantity the controller actually affects, measured over a 15-minute
-      window. The six HCM levels of service are grouped into three regimes, so a "heavy" label means heavy traffic on
-      any road network.
-    </p>
-    <div class="table-wrap narrow">
-      <table>
-        <thead><tr><th>Regime</th><th>LOS</th><th>Delay (s/veh)</th><th>Operating condition</th></tr></thead>
-        <tbody>
-          <tr><td><span class="dot light-dot"></span>Light</td><td>A–B</td><td>≤ 20</td><td class="left">Queues clear within each cycle</td></tr>
-          <tr><td><span class="dot mod-dot"></span>Moderate</td><td>C–D</td><td>20 – 55</td><td class="left">Some cycles fail to clear queues</td></tr>
-          <tr><td><span class="dot heavy-dot"></span>Heavy</td><td>E–F</td><td>&gt; 55</td><td class="left">Demand near or above capacity</td></tr>
-        </tbody>
-      </table>
-    </div>
-
     <h3 class="sub">Congestion-aware policy network</h3>
     <figure class="light">
       <img src="static/images/network.png" alt="CGALight policy network: phase encoder, congestion router and three regime-specific experts">
     </figure>
-    <p class="caption">A FRAP-style phase encoder turns movement features into phase demands and relation-gated phase pairs.
-      A congestion router estimates the regime from the phase demands, and three regime-specific experts each score
-      phases by pairwise competition and self-demand. Their scores are blended by the router's weights before a single
-      softmax, so a routing error near a regime boundary changes the decision smoothly.</p>
+    <p class="caption">A phase encoder feeds a congestion router, which blends the scores of three regime-specific experts.</p>
 
     <h3 class="sub">Two-stage training with an LLM reference controller</h3>
     <figure class="light">
@@ -156,20 +132,15 @@
     <div class="cards">
       <div class="card">
         <h3>Stage 1 · Congestion-routed distillation</h3>
-        <p>An LLM teacher (Qwen3.5-9B) controls the synthetic training scenarios once, outside the learning loop, fixing
-          the regime labels. Each state trains only the expert of its regime, weighted by how many of the teacher's
-          evidence claims the verifier confirms. The router learns to recognize the regime.</p>
+        <p>An LLM teacher (Qwen3.5-9B) labels the congestion regimes once. Each state trains only its regime's expert, and the router learns to recognize the regime.</p>
       </div>
       <div class="card">
         <h3>Stage 2 · Expert-only RL</h3>
-        <p>The encoder and router are frozen to preserve regime recognition. The experts improve beyond the teacher
-          with PPO on the pressure reward, acting through the same congestion-weighted blend used at test time, with
-          no LLM involved.</p>
+        <p>With the encoder and router frozen, the experts improve beyond the teacher using PPO, with no LLM involved.</p>
       </div>
       <div class="card">
         <h3>Zero-shot edge deployment</h3>
-        <p>Only the compact policy network is exported to ONNX and runs on a Raspberry Pi 2 Model B. It controls the
-          real Jinan, Hangzhou and New York networks, which were never seen during training or model selection.</p>
+        <p>The compact network is exported to ONNX and runs on a Raspberry Pi 2, controlling real city networks never seen in training.</p>
       </div>
     </div>
   </section>
@@ -177,9 +148,7 @@
   <section>
     <h2>Zero-Shot Results</h2>
     <p>
-      All learning-based methods are trained on 10 synthetic scenarios with the same budget of 64 episodes and evaluated
-      zero-shot on 7 real-world flows. Average travel time in seconds; lower is better. CGALight results are the mean of
-      5 seeds. New York has 196 intersections, nearly eight times the largest training grid.
+      Trained on 10 synthetic scenarios, evaluated zero-shot on 7 real-world flows. Average travel time (s), lower is better.
     </p>
     <div class="table-wrap">
       <table>
@@ -191,51 +160,25 @@
           <tr><td>FixedTime</td><td>450.37</td><td>391.19</td><td>404.71</td><td>530.56</td><td>430.58</td><td>1487.26</td><td>1727.37</td></tr>
           <tr><td>Max Pressure</td><td>273.00</td><td>260.24</td><td>253.94</td><td>300.95</td><td>344.34</td><td>1171.97</td><td>1527.80</td></tr>
           <tr class="group"><td colspan="8">RL-based</td></tr>
-          <tr><td>PressLight</td><td>326.54</td><td>289.15</td><td>295.92</td><td>381.52</td><td>379.94</td><td>1354.52</td><td>1640.65</td></tr>
           <tr><td>MPLight</td><td>303.18</td><td>287.54</td><td>280.68</td><td>327.75</td><td>351.02</td><td>1184.70</td><td>1482.91</td></tr>
-          <tr><td>CoLight</td><td>633.37</td><td>618.68</td><td>646.25</td><td>650.10</td><td>523.45</td><td>1614.95</td><td>1779.71</td></tr>
-          <tr><td>AttendLight</td><td>329.28</td><td>287.84</td><td>295.06</td><td>321.32</td><td>351.42</td><td>1323.12</td><td>1635.85</td></tr>
           <tr><td>Advanced-MPLight</td><td>265.50</td><td>255.20</td><td>249.42</td><td>298.48</td><td>323.16</td><td>1105.65</td><td>1423.51</td></tr>
-          <tr><td>Advanced-CoLight</td><td>548.95</td><td>495.76</td><td>561.64</td><td>578.13</td><td>474.75</td><td>1651.22</td><td>1835.04</td></tr>
           <tr><td>Efficient-MPLight</td><td>267.86</td><td>253.62</td><td>248.61</td><td>301.38</td><td>324.16</td><td>1089.48</td><td>1434.65</td></tr>
-          <tr><td>Efficient-CoLight</td><td>510.46</td><td>487.23</td><td>485.02</td><td>601.68</td><td>484.38</td><td>1646.37</td><td>1796.74</td></tr>
-          <tr class="group"><td colspan="8">LLM-based (zero-shot prompting)</td></tr>
+          <tr class="group"><td colspan="8">LLM-based</td></tr>
           <tr><td>Qwen3.5-9B <span class="tag">teacher</span></td><td>264.92</td><td>250.89</td><td>246.03</td><td>294.02</td><td>324.47</td><td>1141.07</td><td>1501.05</td></tr>
           <tr><td>DeepSeek-V4.1-Flash</td><td>266.75</td><td>249.50</td><td>244.84</td><td>289.80</td><td>323.57</td><td>–</td><td>–</td></tr>
           <tr class="ours"><td>CGALight (ours)</td><td>258.62</td><td>247.99</td><td>242.44</td><td>285.24</td><td>316.47</td><td>1044.54</td><td>1386.93</td></tr>
         </tbody>
       </table>
     </div>
-    <p class="note">CGALight also has the lowest average queue length on every flow. Full ATT, AQL and AWT tables are in the paper.</p>
-
-    <h3 class="sub">Ablation study</h3>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr><th>Variant</th><th>Jinan 1</th><th>Jinan 2</th><th>Jinan 3</th><th>Hangzhou 1</th><th>Hangzhou 2</th><th>New York 1</th><th>New York 2</th></tr>
-        </thead>
-        <tbody>
-          <tr class="ours"><td>CGALight</td><td>258.6</td><td>248.0</td><td>242.4</td><td>285.2</td><td>316.5</td><td>1044.5</td><td>1386.9</td></tr>
-          <tr><td>w/o congestion routing</td><td>262.5</td><td>249.6</td><td>244.2</td><td>286.8</td><td>319.7</td><td>1064.1</td><td>1399.5</td></tr>
-          <tr><td>w/o Stage 2 (RL)</td><td>263.8</td><td>250.7</td><td>245.0</td><td>287.3</td><td>321.6</td><td>1045.0</td><td>1402.7</td></tr>
-          <tr><td>Uniform blending (router off)</td><td>427.8</td><td>294.8</td><td>333.4</td><td>287.4</td><td>356.7</td><td>1121.3</td><td>1460.0</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p class="note">One set of parameters cannot serve all regimes as well as regime-specific experts; RL refines the
-      experts beyond the teacher; and switching off the router raises ATT by up to 65.4%, because the experts have
-      learned distinct behaviors that only the router can match to the current regime.</p>
+    <p class="note">Selected baselines shown; full ATT, AQL and AWT tables and ablations are in the paper. Switching off the router raises ATT by up to 65.4%.</p>
   </section>
 
   <section>
     <h2>Running on a Raspberry Pi 2</h2>
     <p>
-      In a hardware-in-the-loop setup, CityFlow runs on a host computer and exchanges states and actions with a
-      Raspberry Pi 2 Model B (900 MHz quad-core Cortex-A7, 1 GB RAM), a decade-old board that cannot even load the LLM
-      teacher. Over 6,300 decisions on all seven test flows:
+      Hardware-in-the-loop on a Raspberry Pi 2 Model B (900 MHz, 1 GB RAM), a board that cannot even load the LLM teacher.
     </p>
     <div class="stats">
-      <div class="stat"><div class="num">6.06 ms</div><div class="label">mean ONNX inference</div></div>
       <div class="stat"><div class="num">7.20 ms</div><div class="label">mean decision, state to action (max 9.36 ms)</div></div>
       <div class="stat"><div class="num">43 MiB</div><div class="label">resident memory, out of 1 GB</div></div>
       <div class="stat"><div class="num">99.9%</div><div class="label">same action as the PyTorch model on the host</div></div>
